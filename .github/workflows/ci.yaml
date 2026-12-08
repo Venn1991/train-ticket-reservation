@@ -23,12 +23,11 @@ jobs:
            run: mvn package 
          - name: verify war file
            run: ls -lh target/ 
-        # Deploy to tomcat
-         - name: deploy war to tomcat
+        # sonarqube 
+         - name: Build, Test and SONARQUBE 
            run: |
-                  curl -v -u ${{secrets.TOMCAT_USER}}:${{secrets.Tomcat_PASSWORD}} \
-                  -T target/TrainBook-1.0.0-SNAPSHOT.war \
-                  "http://${{secrets.TOMCAT_HOST}}:8080/manager/text/deploy?path=vcube155-trainbook&update=true"
- 
-            
-       
+              mvn clean verify sonar:sonar
+              -Dsonar.projectKey=train-ticket-reservation \
+              -Dsonar.host.url="${{secrets.SONAR_HOST_URL}}" \
+              -Dsonar.login="${{secrets.SONAR_TOKEN}}"
+           
