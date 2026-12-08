@@ -23,11 +23,12 @@ jobs:
            run: mvn package 
          - name: verify war file
            run: ls -lh target/ 
-        # sonarqube 
-         - name: Build, Test and SONARQUBE 
+      
+     # SonarQube Analysis
+         - name: Build, Test and SonarQube Analysis
            run: |
-              mvn clean verify sonar:sonar
-              -Dsonar.projectKey=train-ticket-reservation \
-              -Dsonar.host.url="${{secrets.SONAR_HOST_URL}}" \
-              -Dsonar.login="${{secrets.SONAR_TOKEN}}"
-           
+             mvn clean verify sonar:sonar \
+               -Dsonar.projectKey=train-ticket-reservation \
+               -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }} \
+               -Dsonar.token=${{ secrets.SONAR_TOKEN }}
+
