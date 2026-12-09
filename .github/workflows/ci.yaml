@@ -20,7 +20,7 @@ jobs:
        - name: maven test 
          run: mvn test
        - name: maven package
-         run: mvn 
+         run: mvn package
        - name: verify war file
          run: ls -lh target/
          
