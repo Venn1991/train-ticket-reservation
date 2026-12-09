@@ -24,16 +24,13 @@ jobs:
          - name: verify war file
            run: ls -lh target/ 
         
-        # Step 4: SonarQube Analysis
-         - name: SonarQube Analysis
-           env:
-             SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+         - name: Build, Test and SonarQube Scan
            run: |
-            mvn sonar:sonar \
-            -Dsonar.projectKey=my-java-project \
-            -Dsonar.projectName=my-java-project \
-            -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }} \
-            -Dsonar.token=$SONAR_TOKEN
+             mvn clean verify sonar:sonar \
+             -Dsonar.projectKey=train-ticket-reservation \
+             -Dsonar.host.url="${{ secrets.SONAR_HOST_URL }}" \
+             -Dsonar.login="${{ secrets.SONAR_TOKEN }}"
+
 
      
 
