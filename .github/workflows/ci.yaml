@@ -1,27 +1,53 @@
-name: Ci pipeline to build the code 
+name: SonarQube Code Quality
+
 on:
   push:
-    branches: master
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
 jobs:
-   build-deploy:
-     runs-on: ubuntu-latest
-     steps:
-       - name: checkout code 
-         uses: actions/checkout@v5
-       - name: set-up  jdk
-         uses: actions/setup-java@v5
-         with:
-           distribution: 'temurin'
-           java-version:  '17' # update java version
-       - name: maven validate
-         run: mvn validate
-       - name: maven compile
-         run: mvn compile
-       - name: maven test 
-         run: mvn test
-       - name: maven package
-         run: mvn package
-       - name: verify war file
-         run: ls -lh target/
+  sonarqube:
+    name: Build and SonarQube Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Step 2: Setup Java
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Step 3: Build and Test
+      - name: Build and Test
+        run: mvn clean verify
+
+      # Step 4: SonarQube Analysis
+      - name: SonarQube Analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          mvn sonar:sonar \
+            -Dsonar.projectKey=train-ticket-reservation \
+            -Dsonar.projectName=train-ticket-reservation \
+            -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }} \
+            -Dsonar.token=$SONAR_TOKEN
+
+     
+
+
+
+
+
+
          
          
