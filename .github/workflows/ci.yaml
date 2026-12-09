@@ -1,0 +1,27 @@
+name: Ci pipeline to build the code 
+on:
+  push:
+    branches: master
+jobs:
+   build-deploy:
+     runs-on: ubuntu-latest
+     steps:
+       - name: checkout code 
+         uses: actions/checkout@v5
+       - name: set-up  jdk
+         uses: actions/setup-java@v5
+         with:
+           distribution: 'temurin'
+           java-version:  '17' # update java version
+       - name: maven validate
+         run: mvn validate
+       - name: maven compile
+         run: mvn compile
+       - name: maven test 
+         run: mvn test
+       - name: maven package
+         run: mvn 
+       - name: verify war file
+         run: ls -lh target/
+         
+         
