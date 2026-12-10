@@ -56,7 +56,6 @@ jobs:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         run: |
           mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
-            -Dsonar.organization=venkatreddy128 \
             -Dsonar.projectKey=train \
             -Dsonar.projectName=TrainBook \
             -Dsonar.host.url="$SONAR_HOST_URL" \
