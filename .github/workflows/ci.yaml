@@ -14,7 +14,7 @@ jobs:
     steps:
 
       # 1. Checkout Source Code
-      - name: Checkout Source
+      - name: Checkout Source Code
         uses: actions/checkout@v4
 
 
