@@ -1,28 +1,29 @@
-name: ci/cd pipeline to deploy to tomcat
+name: Ci pipeline to build the code 
 on:
-   push:
-      branches: master
+  push:
+    branches: master
 jobs:
    build-deploy:
-      runs-on: ubuntu-latest
-      steps:
-         - name: checkout code 
-           uses: actions/checkout@v3
-         - name: set-up jdk
-           uses: actions/setup-java@v3
-           with:
-              distribution: 'temurin'
-              java-version: '17'  #update java version
-         - name: validate with maven
-           uses: mvn validate
-         - name: compile with maven
-           uses: mvn compile
-         - name: test with maven
-           uses: mvn test
-         - name: package with maven
-           uses: mvn package
-         - name: verify war file
-           uses: ls -lh target/  
+     runs-on: ubuntu-latest
+     steps:
+       - name: checkout code 
+         uses: actions/checkout@v5
+       - name: set-up  jdk
+         uses: actions/setup-java@v5
+         with:
+           distribution: 'temurin'
+           java-version:  '17' # update java version
+       - name: maven validate
+         run: mvn validate
+       - name: maven compile
+         run: mvn compile
+       - name: maven test 
+         run: mvn test
+       - name: maven package
+         run: mvn package
+       - name: verify war file
+         run: ls -lh target/
+         
            
               
               
