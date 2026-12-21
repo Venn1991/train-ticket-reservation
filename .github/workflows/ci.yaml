@@ -49,7 +49,7 @@ jobs:
       # Deploy WAR to Tomcat using Manager API
       - name: Deploy to Tomcat
         env:
-          TOMCAT_URL: ${{ secrets.TOMCAT_HOST }}
+          TOMCAT_URL: ${{ secrets.TOMCAT_HOST_TEST }}
           TOMCAT_USERNAME: ${{ secrets.TOMCAT_USER }}
           TOMCAT_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
         run: |
