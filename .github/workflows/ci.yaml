@@ -1,14 +1,12 @@
-name: CI/CD Pipeline with SonarQube
+name: CI/CD Pipeline with Tomcat
 
 on:
   push:
     branches:
-      - master
+      - dev
 
 jobs:
-
   build:
-
     runs-on: ubuntu-latest
 
     steps:
@@ -16,7 +14,6 @@ jobs:
       # 1. Checkout Source Code
       - name: Checkout Source
         uses: actions/checkout@v4
-
 
       # 2. Setup Java 17
       - name: Setup Java 17
@@ -26,35 +23,37 @@ jobs:
           java-version: '17'
           cache: maven
 
-
       # 3. Validate
       - name: Validate
         run: mvn validate
-
 
       # 4. Compile
       - name: Compile
         run: mvn compile
 
-
       # 5. Test
       - name: Test
         run: mvn test
-
 
       # 6. Package
       - name: Package
         run: mvn package
 
-
-      # 7. SonarQube Scan
-      - name: SonarQube Scan
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      # 7. Verify WAR File
+      - name: Verify WAR
         run: |
-          mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.7.0.6970:sonar \
-            -Dsonar.projectKey=train \
-            -Dsonar.projectName=TrainBook \
-            -Dsonar.host.url="$SONAR_HOST_URL" \
-            -Dsonar.token="$SONAR_TOKEN"
+          ls -lh target/*.war
+          test -f target/*.war
+
+
+      # Deploy WAR to Tomcat using Manager API
+      - name: Deploy to Tomcat
+        env:
+          TOMCAT_URL: ${{ secrets.TOMCAT_URL }}
+          TOMCAT_USERNAME: ${{ secrets.TOMCAT_USERNAME }}
+          TOMCAT_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
+        run: |
+          curl --fail --show-error \
+            --user "${TOMCAT_USERNAME}:${TOMCAT_PASSWORD}" \
+            --upload-file target/*.war \
+            "${TOMCAT_URL}/manager/text/deploy?path=/myapp&update=true"
