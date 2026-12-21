@@ -1,36 +1,58 @@
-
-name: CI Pipeline to Build Maven
+name: CI/CD Pipeline with Tomcat
 
 on:
   push:
     branches:
-      - master
+      - main
 
 jobs:
-  build-deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
 
-      - name: Set up JDK
-        uses: actions/setup-java@v5
+      # 1. Checkout Source Code
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      # 2. Setup Java 17
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
+          cache: maven
 
-      - name: Validation with Maven
+      # 3. Validate
+      - name: Validate
         run: mvn validate
 
-      - name: Compile with Maven
+      # 4. Compile
+      - name: Compile
         run: mvn compile
 
-      - name: Test with Maven
+      # 5. Test
+      - name: Test
         run: mvn test
 
-      - name: Package with Maven
+      # 6. Package
+      - name: Package
         run: mvn package
 
-      - name: Verify WAR file
-        run: ls -lh target/
+      # 7. Verify WAR File
+      - name: Verify WAR
+        run: |
+          ls -lh target/*.war
+          test -f target/*.war
+
+      # 8. Deploy WAR to Tomcat
+      - name: Deploy to Tomcat
+        run: |
+          curl --fail --show-error \
+          --user "${{ secrets.TOMCAT_USERNAME }}:${{ secrets.TOMCAT_PASSWORD }}" \
+          --upload-file target/*.war \
+          "${{ secrets.TOMCAT_URL }}/manager/text/deploy?path=/myapp&update=true"
+
+      # 9. Deployment Status
+      - name: Deployment Success
+        run: echo "Application deployed successfully!"
