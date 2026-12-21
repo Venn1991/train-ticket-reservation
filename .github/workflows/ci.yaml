@@ -56,4 +56,4 @@ jobs:
           curl --fail --show-error \
             --user "${TOMCAT_USERNAME}:${TOMCAT_PASSWORD}" \
             --upload-file target/*.war \
-            "${TOMCAT_URL}/manager/text/deploy?path=/myapp&update=true" 
+            "${TOMCAT_URL}/manager/text/deploy?path=/myapp&update=true"  
