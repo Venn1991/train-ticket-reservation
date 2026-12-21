@@ -3,7 +3,7 @@ name: CI/CD Pipeline with Tomcat
 on:
   push:
     branches:
-      - dev
+      - test
 
 jobs:
   build:
