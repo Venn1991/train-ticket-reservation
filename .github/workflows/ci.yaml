@@ -55,20 +55,41 @@ jobs:
           echo "WAR file found: $WAR_FILE"
 
       # 8. Deploy WAR to Tomcat
+      
+      # 8. Deploy WAR to Tomcat
       - name: Deploy to Tomcat
         env:
-          TOMCAT_URL: http://${{ secrets.TOMCAT_HOST_TEST }}:8080
+          TOMCAT_HOST: ${{ secrets.TOMCAT_HOST_TEST }}
           TOMCAT_USERNAME: ${{ secrets.TOMCAT_USER }}
           TOMCAT_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
-        run: |
-          WAR_FILE=$(find target -maxdepth 1 -name "*.war" ! -name "original-*" | head -n 1)
 
-          if [ -z "$WAR_FILE" ]; then
-            echo "WAR file not found"
+        run: |
+          set -e
+
+          echo "Checking Tomcat configuration..."
+
+          if [ -z "$TOMCAT_HOST" ]; then
+            echo "ERROR: TOMCAT_HOST secret is empty"
             exit 1
           fi
 
-          echo "Deploying WAR to Tomcat..."
+          if [ -z "$TOMCAT_USERNAME" ] || [ -z "$TOMCAT_PASSWORD" ]; then
+            echo "ERROR: Tomcat credentials are missing"
+            exit 1
+          fi
+
+          WAR_FILE=$(find target -maxdepth 1 -name "*.war" ! -name "original-*" | head -n 1)
+
+          if [ -z "$WAR_FILE" ]; then
+            echo "ERROR: WAR file not found"
+            exit 1
+          fi
+
+          TOMCAT_URL="http://${TOMCAT_HOST}:8080"
+
+          echo "Tomcat URL configured: ${TOMCAT_URL}"
+          echo "WAR file: ${WAR_FILE}"
+          echo "Starting deployment..."
 
           curl --fail --show-error \
             --user "${TOMCAT_USERNAME}:${TOMCAT_PASSWORD}" \
@@ -76,4 +97,3 @@ jobs:
             "${TOMCAT_URL}/manager/text/deploy?path=/myapp&update=true"
 
           echo "Deployment completed successfully!"
-
