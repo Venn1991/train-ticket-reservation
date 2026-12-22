@@ -57,6 +57,8 @@ jobs:
       # 8. Deploy WAR to Tomcat
       
       # 8. Deploy WAR to Tomcat
+      
+      # 8. Deploy WAR to Tomcat
       - name: Deploy to Tomcat
         env:
           TOMCAT_HOST: ${{ secrets.TOMCAT_HOST_TEST }}
@@ -66,18 +68,28 @@ jobs:
         run: |
           set -e
 
-          echo "Checking Tomcat configuration..."
+          echo "Checking configuration..."
 
           if [ -z "$TOMCAT_HOST" ]; then
-            echo "ERROR: TOMCAT_HOST secret is empty"
+            echo "ERROR: Tomcat host is empty"
             exit 1
           fi
 
           if [ -z "$TOMCAT_USERNAME" ] || [ -z "$TOMCAT_PASSWORD" ]; then
-            echo "ERROR: Tomcat credentials are missing"
+            echo "ERROR: Tomcat credentials missing"
             exit 1
           fi
 
+          # Normalize the host
+          TOMCAT_HOST="${TOMCAT_HOST#http://}"
+          TOMCAT_HOST="${TOMCAT_HOST#https://}"
+          TOMCAT_HOST="${TOMCAT_HOST%%/*}"
+          TOMCAT_HOST="${TOMCAT_HOST%:8080}"
+
+          # Construct URL
+          TOMCAT_URL="http://${TOMCAT_HOST}:8080"
+
+          # Find WAR file
           WAR_FILE=$(find target -maxdepth 1 -name "*.war" ! -name "original-*" | head -n 1)
 
           if [ -z "$WAR_FILE" ]; then
@@ -85,15 +97,14 @@ jobs:
             exit 1
           fi
 
-          TOMCAT_URL="http://${TOMCAT_HOST}:8080"
-
-          echo "Tomcat URL configured: ${TOMCAT_URL}"
-          echo "WAR file: ${WAR_FILE}"
+          echo "Tomcat URL format checked"
+          echo "WAR file: $WAR_FILE"
           echo "Starting deployment..."
 
-          curl --fail --show-error \
+          curl --globoff --fail --show-error \
             --user "${TOMCAT_USERNAME}:${TOMCAT_PASSWORD}" \
             --upload-file "$WAR_FILE" \
             "${TOMCAT_URL}/manager/text/deploy?path=/myapp&update=true"
 
-          echo "Deployment completed successfully!"
+          echo "Deployment successful!"
+
